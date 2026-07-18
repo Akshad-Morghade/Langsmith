@@ -1,7 +1,10 @@
-from langchain_openai import ChatOpenAI
+from langchain_groq import ChatGroq
 from dotenv import load_dotenv
 from langchain_core.prompts import PromptTemplate
 from langchain_core.output_parsers import StrOutputParser
+import os
+
+os.environ['LANGCHAIN_PROJECT'] = 'Sequential LLM App'
 
 load_dotenv()
 
@@ -15,12 +18,16 @@ prompt2 = PromptTemplate(
     input_variables=['text']
 )
 
-model = ChatOpenAI()
+model = ChatGroq(model="llama-3.3-70b-versatile", temperature=0.6)
 
 parser = StrOutputParser()
 
 chain = prompt1 | model | parser | prompt2 | model | parser
 
-result = chain.invoke({'topic': 'Unemployment in India'})
+config = {
+    'tags': ['llm app', 'report gen', 'summarization'],
+    'metadata': {'model': 'llama-3.3'}
+}
+result = chain.invoke({'topic': 'Unemployment in India'} , config=config)
 
 print(result)
